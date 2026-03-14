@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Best Coffee in Austin ☕</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/dark/main.css" />
+  <script src="https://js.arcgis.com/4.29/"></script>
+  <style>
+    html, body, #viewDiv { padding: 0; margin: 0; height: 100%; width: 100%; background: #1a1a1a; }
+    #title {
+      position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+      background: rgba(20,20,20,0.88); color: #fff; padding: 10px 22px;
+      border-radius: 8px; font-family: 'Avenir Next', sans-serif;
+      font-size: 18px; font-weight: 600; z-index: 99; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    #legend {
+      position: absolute; bottom: 30px; left: 15px;
+      background: rgba(20,20,20,0.88); color: #fff; padding: 10px 15px;
+      border-radius: 8px; font-family: 'Avenir Next', sans-serif; font-size: 13px;
+      z-index: 99; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div id="title">☕ Best Coffee in Austin</div>
+  <div id="legend">
+    <div class="legend-item"><span class="dot" style="background:#f5c842"></span> 5/5 — Must visit</div>
+    <div class="legend-item"><span class="dot" style="background:#7ec8e3"></span> 4/5 — Great spot</div>
+  </div>
+  <div id="viewDiv"></div>
+  <script>
+    require(["esri/Map","esri/views/MapView","esri/Graphic","esri/layers/GraphicsLayer"],
+    function(Map, MapView, Graphic, GraphicsLayer) {
+      const coffee = [
+        { name:"Houndstooth Coffee", address:"401 Congress Ave", neighborhood:"Downtown", knownFor:"Exceptional espresso, rotating single-origins", hours:"Mon-Fri 6:30am-7pm, Sat-Sun 7am-7pm", vibe:"Sleek, serious coffee bar", rating:"5/5", notes:"Austin specialty coffee institution. Latte game is top tier.", lat:30.2672, lon:-97.7431 },
+        { name:"Cuvée Coffee", address:"2000 E 6th St", neighborhood:"East Austin", knownFor:"Direct-trade beans, batch brew, cold brew", hours:"Daily 7am-6pm", vibe:"Warehouse-chic, airy", rating:"5/5", notes:"Roaster and cafe in one. Most consistent espresso in Austin.", lat:30.2584, lon:-97.7228 },
+        { name:"Flat Track Coffee", address:"1619 E Cesar Chavez St", neighborhood:"East Austin", knownFor:"Single-origin pour-overs, espresso", hours:"Mon-Fri 7am-5pm, Sat-Sun 8am-5pm", vibe:"Motorcycle shop vibes, cool and casual", rating:"5/5", notes:"Next door to a motorcycle shop. Quintessential East Austin.", lat:30.2551, lon:-97.7240 },
+        { name:"Patika Coffee", address:"2159 S Lamar Blvd", neighborhood:"South Lamar", knownFor:"Cortado, Lavender latte", hours:"Daily 7am-6pm", vibe:"Charming bungalow patio", rating:"5/5", notes:"Best patio in Austin for morning coffee. Locals favorite.", lat:30.2444, lon:-97.7691 },
+        { name:"Epoch Coffee", address:"221 W North Loop Blvd", neighborhood:"North Loop", knownFor:"24-hour coffee, reliable espresso", hours:"Open 24/7", vibe:"Indie neighborhood hangout", rating:"4/5", notes:"The 24/7 spot. Night owls and students live here.", lat:30.3161, lon:-97.7291 },
+        { name:"Radio Coffee and Beer", address:"4204 Menchaca Rd", neighborhood:"South Austin", knownFor:"Coffee by day, beer by night, breakfast tacos", hours:"Daily 7am-midnight", vibe:"Sprawling outdoor space, live music", rating:"4/5", notes:"Half coffee shop, half beer garden. Breakfast tacos too.", lat:30.2285, lon:-97.7839 },
+        { name:"Merit Coffee", address:"800 W 6th St", neighborhood:"West 6th", knownFor:"Texas-roasted specialty coffee", hours:"Mon-Fri 6:30am-7pm, Sat-Sun 7am-6pm", vibe:"Clean, modern", rating:"4/5", notes:"San Antonio import that earned its place. Great oat lattes.", lat:30.2709, lon:-97.7539 },
+        { name:"Spokesman Coffee", address:"3433 Guadalupe St", neighborhood:"Hyde Park", knownFor:"Espresso drinks, cycling culture", hours:"Daily 7am-6pm", vibe:"Bicycle shop + coffee shop hybrid", rating:"4/5", notes:"Great neighborhood spot near UT.", lat:30.3021, lon:-97.7393 },
+        { name:"Cenote", address:"1010 E Cesar Chavez St", neighborhood:"East Austin", knownFor:"Breakfast, coffee, outdoor patio", hours:"Daily 7am-3pm", vibe:"Tropical, shaded outdoor space", rating:"4/5", notes:"Hidden gem with a beautiful patio. Great breakfast combo.", lat:30.2566, lon:-97.7283 },
+        { name:"Summer Moon Coffee", address:"Multiple locations", neighborhood:"Citywide", knownFor:"Wood-fired coffee, Moon Milk", hours:"Varies by location", vibe:"Cozy, neighborhood feel", rating:"4/5", notes:"Austin original. The Moon Milk sweet cream is iconic.", lat:30.2849, lon:-97.7341 }
+      ];
+
+      const map = new Map({ basemap: "dark-gray-vector" });
+      const view = new MapView({ container: "viewDiv", map, center: [-97.750, 30.267], zoom: 12 });
+      const layer = new GraphicsLayer();
+      map.add(layer);
+
+      coffee.forEach(shop => {
+        const isFive = shop.rating === "5/5";
+        layer.add(new Graphic({
+          geometry: { type: "point", longitude: shop.lon, latitude: shop.lat },
+          symbol: { type: "simple-marker", color: isFive ? [245,200,66,0.95] : [126,200,227,0.95], size: isFive ? 14 : 11, outline: { color: [255,255,255,0.6], width: 1.5 } },
+          popupTemplate: {
+            title: "☕ " + shop.name,
+            content: "<b>" + shop.neighborhood + "</b><br>📍 " + shop.address + "<br><br><b>Known for:</b> " + shop.knownFor + "<br><b>Hours:</b> " + shop.hours + "<br><b>Vibe:</b> " + shop.vibe + "<br><b>Rating:</b> " + shop.rating + "<br><br><i>" + shop.notes + "</i>"
+          }
+        }));
+      });
+    });
+  </script>
+</body>
+</html>
