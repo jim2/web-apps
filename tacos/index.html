@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Best Tacos in Austin 🌮</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/dark/main.css" />
+  <script src="https://js.arcgis.com/4.29/"></script>
+  <style>
+    html, body, #viewDiv {
+      padding: 0;
+      margin: 0;
+      height: 100%;
+      width: 100%;
+      background: #1a1a1a;
+    }
+    #title {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,20,20,0.85);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: 'Avenir Next', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      z-index: 99;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div id="title">🌮 Best Tacos in Austin</div>
+  <div id="viewDiv"></div>
+  <script>
+    require([
+      "esri/Map",
+      "esri/views/MapView",
+      "esri/Graphic",
+      "esri/layers/GraphicsLayer"
+    ], function(Map, MapView, Graphic, GraphicsLayer) {
+
+      const tacos = [
+        {
+          name: "Veracruz All Natural",
+          address: "1704 E Cesar Chavez St",
+          note: "Best migas taco in Austin. Get there early.",
+          lat: 30.2535, lon: -97.7232, rating: "⭐⭐⭐⭐⭐"
+        },
+        {
+          name: "Valentina's Tex Mex BBQ",
+          address: "11500 Manchaca Rd",
+          note: "BBQ brisket taco. Life-changing.",
+          lat: 30.1698, lon: -97.8054, rating: "⭐⭐⭐⭐⭐"
+        },
+        {
+          name: "Tacodeli",
+          address: "1500 Spyglass Dr",
+          note: "Polished, consistent. The Otto is legendary.",
+          lat: 30.2672, lon: -97.7784, rating: "⭐⭐⭐⭐"
+        },
+        {
+          name: "Juan in a Million",
+          address: "2300 E Cesar Chavez St",
+          note: "The Don Juan is enormous. Old-school ATX institution.",
+          lat: 30.2549, lon: -97.7127, rating: "⭐⭐⭐⭐"
+        },
+        {
+          name: "El Primo",
+          address: "2011 S 1st St",
+          note: "Tiny trailer, huge flavor. Cash only.",
+          lat: 30.2479, lon: -97.7602, rating: "⭐⭐⭐⭐"
+        },
+        {
+          name: "Pueblo Viejo",
+          address: "1700 E 2nd St",
+          note: "Hidden gem. Breakfast tacos done right, all day.",
+          lat: 30.2608, lon: -97.7228, rating: "⭐⭐⭐⭐"
+        },
+        {
+          name: "Torchy's Tacos (Original)",
+          address: "1822 S Congress Ave",
+          note: "The original location. Damn Good Tacos — they mean it.",
+          lat: 30.2461, lon: -97.7502, rating: "⭐⭐⭐⭐"
+        }
+      ];
+
+      const map = new Map({ basemap: "dark-gray-vector" });
+
+      const view = new MapView({
+        container: "viewDiv",
+        map: map,
+        center: [-97.7431, 30.2672],
+        zoom: 12
+      });
+
+      const layer = new GraphicsLayer();
+
+      tacos.forEach(t => {
+        const graphic = new Graphic({
+          geometry: { type: "point", longitude: t.lon, latitude: t.lat },
+          symbol: { type: "text", color: "#ff6b35", text: "🌮", font: { size: 22 } },
+          attributes: t,
+          popupTemplate: {
+            title: "{name}",
+            content: "<b>{rating}</b><br/><i>{address}</i><br/><br/>{note}"
+          }
+        });
+        layer.add(graphic);
+      });
+
+      map.add(layer);
+    });
+  </script>
+</body>
+</html>
