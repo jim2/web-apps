@@ -102,11 +102,16 @@
       tacos.forEach(t => {
         const graphic = new Graphic({
           geometry: { type: "point", longitude: t.lon, latitude: t.lat },
-          symbol: { type: "text", color: "#ff6b35", text: "🌮", font: { size: 22 } },
+          symbol: {
+            type: "simple-marker",
+            color: "#ff6b35",
+            size: "14px",
+            outline: { color: "#fff", width: 1.5 }
+          },
           attributes: t,
           popupTemplate: {
-            title: "{name}",
-            content: "<b>{rating}</b><br/><i>{address}</i><br/><br/>{note}"
+            title: t.name,
+            content: `<b>${t.rating}</b><br/><i>${t.address}</i><br/><br/>${t.note}`
           }
         });
         layer.add(graphic);
